@@ -3,6 +3,7 @@ import matplotlib.pyplot as plt
 from matplotlib import colors
 from scipy.interpolate import griddata
 import os
+from crack_only import crack_only   # subtracts the exact uncracked state and the rigid motion
 # COMSOL exports, relative to this script: <repo>/results/comsol/
 U=os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","..","results","comsol")+os.sep
 SYM={'I':'sym','II':'anti','III':'anti'}
@@ -10,13 +11,6 @@ def load(m):
     P={l.split()[0]:float(l.split()[1]) for l in open(U+f'fig_Mode{m}_params.txt')}
     F={k:np.loadtxt(U+f'fig_Mode{m}_{k}.txt',comments='%') for k in ('u','v','w','Ws','mises')}
     return P,F
-def remove_remote(P,xyz,vals):
-    a=P['a_crack']; xc=-P['delta_tip']-a; r=np.hypot(xyz[:,0]-xc,xyz[:,1]); out=vals.copy()
-    for side in (xyz[:,0]<0, xyz[:,0]>=0):
-        far=side&(r>8*a)
-        A=np.c_[np.ones(far.sum()),xyz[far,0],xyz[far,1]]; Aall=np.c_[np.ones(side.sum()),xyz[side,0],xyz[side,1]]
-        out[side]-=Aall@np.linalg.lstsq(A,vals[far],rcond=None)[0]
-    return out
 def gridf(P,arr,X,Y,win):
     a=P['a_crack']; m=(arr[:,0]>win[0]*a*1.4)&(arr[:,0]<win[1]*a*1.4+1e-9)&(arr[:,1]<win[2]*a*1.4)
     return griddata(arr[m][:,:2],arr[m][:,3],(X,Y),method='linear')
@@ -25,8 +19,9 @@ def render(m,ax,field,win=(-2.8,1.4,1.4),amp_frac=0.22,cmap='YlOrRd',vmin=-2.5):
     X,Y=np.meshgrid(np.linspace(win[0]*a,win[1]*a,300),np.linspace(0,win[2]*a,150))
     Z=-al*np.abs(X)
     d={}
-    for k in ('u','v','w'):
-        arr=F[k].copy(); arr[:,3]=remove_remote(P,arr[:,:3],arr[:,3]); d[k]=gridf(P,arr,X,Y,win)
+    D=crack_only(m)[2]
+    for j,k in enumerate(('u','v','w')):
+        arr=F[k].copy(); arr[:,3]=D[:,j]; d[k]=gridf(P,arr,X,Y,win)
     c=gridf(P,F['Ws' if field=='plain' else field],X,Y,win)
     dmax=np.nanmax(np.sqrt(d['u']**2+d['v']**2+d['w']**2)); amp=amp_frac*a/dmax
     s=(1,-1,1) if SYM[m]=='sym' else (-1,1,-1)

@@ -6,5 +6,7 @@ authors:
     given-names: Ettore
     affiliation: "Japan Agency for Marine-Earth Science and Technology (JAMSTEC)"
 license: MIT
+version: 1.1.0
+date-released: 2026-12-30
 repository-code: "https://github.com/Ettore-Barbieri/folded-sheet-fracture"
 keywords: [fracture, thin sheets, ridges, origami, shells, singular integral equations, finite elements]
