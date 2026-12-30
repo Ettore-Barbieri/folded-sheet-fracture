@@ -1,6 +1,6 @@
 # folded-sheet-fracture
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23681376.svg)](https://doi.org/10.5281/zenodo.23681376)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25775761.svg)](https://doi.org/10.5281/zenodo.25775761)
 
 Code and data for the paper
 
